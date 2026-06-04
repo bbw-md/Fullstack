@@ -1,3 +1,37 @@
 spring:
   application:
-    name: backend
+    name: Aufgabenverwaltung
+
+  # ─────────────────────────────────────────────────────────────
+  # Datenbank-Konfiguration: H2 In-Memory Datenbank
+  # Vorteil: Kein externes Datenbanksetup nötig – perfekt zum Lernen!
+  # ─────────────────────────────────────────────────────────────
+  datasource:
+    url: jdbc:h2:mem:tododb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    # driver-class-name wird automatisch aus der URL erkannt (h2 → org.h2.Driver)
+    username: sa
+    password:                  # Leeres Passwort für lokale Entwicklung
+
+  # H2-Webkonsole: Erreichbar unter http://localhost:8080/h2-console
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  # ─────────────────────────────────────────────────────────────
+  # JPA / Hibernate Konfiguration
+  # ─────────────────────────────────────────────────────────────
+  jpa:
+    hibernate:
+      ddl-auto: create-drop    # Tabellen beim Start erstellen, beim Stop löschen
+    show-sql: true             # SQL-Befehle in der Konsole anzeigen (Lernzweck!)
+    open-in-view: false        # Verhindert Lazy-Loading in der View-Schicht (Best Practice)
+    properties:
+      hibernate:
+        format_sql: true       # SQL schön formatiert ausgeben
+
+# ─────────────────────────────────────────────────────────────
+# Server-Konfiguration
+# ─────────────────────────────────────────────────────────────
+server:
+  port: 8080

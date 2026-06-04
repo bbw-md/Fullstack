@@ -1,122 +1,127 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+/**
+ * App.jsx – Hauptkomponente der Aufgabenverwaltung
+ * ─────────────────────────────────────────────────
+ *
+ * Die App-Komponente ist die Wurzel des Komponentenbaums.
+ * Sie orchestriert alle anderen Komponenten.
+ *
+ * KOMPONENTENBAUM:
+ * App
+ * ├── <header>   (Titel + Statistiken)
+ * ├── <main>
+ * │   ├── ErrorBanner  (Fehlermeldung)
+ * │   ├── TodoForm     (Formular für neue Aufgaben)
+ * │   └── TodoList     (Liste aller Aufgaben)
+ * │       └── TodoItem (Einzelne Aufgabe)  [mehrfach]
+ * └── <footer>
+ *
+ * DATENFLUSS (Unidirektional – ein Grundprinzip von React!):
+ *
+ *   App (State + Funktionen)
+ *    │
+ *    ├──props──▶ TodoForm  (bekommt: onAdd)
+ *    │
+ *    └──props──▶ TodoList  (bekommt: todos, onToggle, onDelete, onUpdate)
+ *                  │
+ *                  └──props──▶ TodoItem  (bekommt: todo, onToggle, onDelete, onUpdate)
+ *
+ * Daten fliessen immer von OBEN nach UNTEN (Props).
+ * Ereignisse fliessen immer von UNTEN nach OBEN (Callbacks).
+ */
+
+import { useTodos } from './hooks/useTodos';
+import TodoForm from './components/TodoForm';
+import TodoList from './components/TodoList';
+import './App.css';
 
 function App() {
-  const [count, setCount] = useState(0)
+
+  /**
+   * Custom Hook: Gibt alle State-Werte und CRUD-Funktionen zurück.
+   * Durch Destructuring holen wir nur was wir brauchen.
+   */
+  const {
+    todos,
+    loading,
+    error,
+    addTodo,
+    toggleTodo,
+    deleteTodo,
+    updateTodo,
+    completedCount,
+    openCount,
+  } = useTodos();
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="app">
 
-      <div className="ticks"></div>
+      {/* ══════════════════ HEADER ══════════════════ */}
+      <header className="app-header">
+        <div className="app-header__content">
+          <h1 className="app-title">📝 Aufgabenverwaltung</h1>
+          <p className="app-subtitle">Fullstack-Lernprojekt: Spring Boot + React</p>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+          {/* Statistik-Karten */}
+          <div className="stats">
+            <div className="stat-card">
+              <span className="stat-card__number">{todos.length}</span>
+              <span className="stat-card__label">Gesamt</span>
+            </div>
+            <div className="stat-card stat-card--open">
+              <span className="stat-card__number">{openCount}</span>
+              <span className="stat-card__label">Offen</span>
+            </div>
+            <div className="stat-card stat-card--done">
+              <span className="stat-card__number">{completedCount}</span>
+              <span className="stat-card__label">Erledigt</span>
+            </div>
+          </div>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      </header>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      {/* ══════════════════ MAIN ══════════════════ */}
+      <main className="app-main">
+
+        {/* Fehlermeldung (wird nur angezeigt wenn error != null) */}
+        {error && (
+          <div className="error-banner" role="alert">
+            ⚠️ {error}
+          </div>
+        )}
+
+        {/* Formular zum Hinzufügen neuer Aufgaben */}
+        {/* onAdd={addTodo}: Wenn Formular abgeschickt → addTodo aufrufen */}
+        <TodoForm onAdd={addTodo} />
+
+        {/* Ladeindikator oder Liste */}
+        {loading ? (
+          <div className="loading-spinner">
+            <div className="spinner"></div>
+            <p>Aufgaben werden geladen...</p>
+          </div>
+        ) : (
+          <TodoList
+            todos={todos}
+            onToggle={toggleTodo}
+            onDelete={deleteTodo}
+            onUpdate={updateTodo}
+          />
+        )}
+      </main>
+
+      {/* ══════════════════ FOOTER ══════════════════ */}
+      <footer className="app-footer">
+        <p>
+          🎓 <strong>BBW Lernprojekt</strong> &nbsp;|&nbsp;
+          ☕ Spring Boot &nbsp;↔️&nbsp; ⚛️ React &nbsp;|&nbsp;
+          🗄️ H2-Console:&nbsp;
+          <a href="http://localhost:8080/h2-console" target="_blank" rel="noreferrer">
+            localhost:8080/h2-console
+          </a>
+        </p>
+      </footer>
+    </div>
+  );
 }
 
-export default App
+export default App;
