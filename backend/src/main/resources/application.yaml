@@ -1,18 +1,19 @@
 spring:
   application:
-    name: Aufgabenverwaltung
+    name: Fullstack-Gerüst   # ← Hier deinen Projektnamen anpassen
 
   # ─────────────────────────────────────────────────────────────
   # Datenbank-Konfiguration: H2 In-Memory Datenbank
   # Vorteil: Kein externes Datenbanksetup nötig – perfekt zum Lernen!
   # ─────────────────────────────────────────────────────────────
   datasource:
-    url: jdbc:h2:mem:tododb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    url: jdbc:h2:mem:appdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
     # driver-class-name wird automatisch aus der URL erkannt (h2 → org.h2.Driver)
     username: sa
     password:                  # Leeres Passwort für lokale Entwicklung
 
   # H2-Webkonsole: Erreichbar unter http://localhost:8080/h2-console
+  # (wird via H2ConsoleConfig.java manuell registriert)
   h2:
     console:
       enabled: true

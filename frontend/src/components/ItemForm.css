@@ -1,17 +1,23 @@
-.todo-form {
+/* ═══════════════════════════════════════════════════════════
+   ItemForm.css – Stile für das Eingabeformular
+   ═══════════════════════════════════════════════════════════ */
+
+.item-form {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 24px;
   margin-bottom: 24px;
+  box-shadow: 0 2px 8px var(--shadow);
 }
 
-.todo-form__title {
+.item-form__title {
   margin: 0 0 20px 0;
   font-size: 1.1rem;
-  font-weight: 600;
   color: var(--text-heading);
 }
+
+/* ── Formularfelder ── */
 
 .form-group {
   margin-bottom: 16px;
@@ -19,33 +25,34 @@
 
 .form-label {
   display: block;
-  margin-bottom: 6px;
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--text-secondary);
+  color: var(--text);
+  margin-bottom: 6px;
 }
 
 .required {
   color: var(--color-danger);
+  margin-left: 2px;
 }
 
 .optional {
   color: var(--text-muted);
   font-weight: 400;
+  margin-left: 4px;
 }
 
 .form-input,
 .form-textarea {
   width: 100%;
   padding: 10px 14px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   font-size: 0.95rem;
   font-family: inherit;
-  background: var(--bg);
   color: var(--text);
+  background: var(--bg);
   transition: border-color 0.2s, box-shadow 0.2s;
-  box-sizing: border-box;
 }
 
 .form-input:focus,

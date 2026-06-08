@@ -11,29 +11,32 @@ import java.time.LocalDateTime;
  * SCHICHT 1: MODEL (Entity / Datenmodell)
  * ═══════════════════════════════════════════════════════════════
  *
- * Die Todo-Klasse repräsentiert eine Aufgabe.
+ * TODO: Benenne diese Klasse nach deinem Fachbegriff um!
+ *       Beispiele: Produkt, Rezept, Student, Buch, Film, ...
+ *
+ * Die Entity-Klasse repräsentiert einen Datensatz in der Datenbank.
  * Mit @Entity wird sie automatisch als Datenbanktabelle gespeichert.
  *
  * ┌─────────────────────────────────────────────────────────┐
  * │  Java-Klasse  →  JPA/Hibernate  →  Datenbanktabelle    │
- * │  Todo.java    →  @Entity        →  todos (Tabelle)      │
+ * │  Item.java    →  @Entity        →  items (Tabelle)      │
  * │  Long id      →  @Id            →  id (Primärschlüssel) │
- * │  String title →  @Column        →  title (Spalte)       │
+ * │  String name  →  @Column        →  name (Spalte)        │
  * └─────────────────────────────────────────────────────────┘
  *
  * LOMBOK-Annotationen (reduzieren Boilerplate-Code):
- * @Data           → Generiert: Getter, Setter, equals(), hashCode(), toString()
+ * @Data             → Generiert: Getter, Setter, equals(), hashCode(), toString()
  * @NoArgsConstructor → Generiert: leeren Konstruktor (JPA benötigt diesen!)
  * @AllArgsConstructor → Generiert: Konstruktor mit allen Feldern
- * @Builder        → Ermöglicht Builder-Pattern: Todo.builder().title("...").build()
+ * @Builder          → Ermöglicht Builder-Pattern: Item.builder().name("...").build()
  */
 @Entity
-@Table(name = "todos")
+@Table(name = "items") // TODO: Tabellennamen anpassen (z. B. "produkte", "rezepte")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Todo {
+public class Item {
 
     /**
      * Primärschlüssel – wird automatisch von der Datenbank vergeben (Auto-Increment).
@@ -45,31 +48,21 @@ public class Todo {
     private Long id;
 
     /**
-     * Titel der Aufgabe.
+     * Name / Bezeichnung des Eintrags.
      * nullable = false → Pflichtfeld! Darf nicht leer sein.
+     *
+     * TODO: Felder nach eigenem Bedarf anpassen oder erweitern!
+     *       Beispiele: title, produktName, vorname, isbn, ...
      */
     @Column(nullable = false)
-    private String title;
+    private String name;
 
     /**
-     * Optionale Beschreibung der Aufgabe.
+     * Optionale Beschreibung des Eintrags.
      * length = 500 → Maximal 500 Zeichen erlaubt.
      */
     @Column(length = 500)
     private String description;
-
-    /**
-     * Status: wurde die Aufgabe erledigt?
-     * false = offen, true = erledigt
-     *
-     * Boolean (Wrapper) statt boolean (Primitiv):
-     * → Wrapper erlaubt null beim JSON-Deserialisieren (robuster!)
-     * → Primitiver boolean würde bei null-Wert eine Exception werfen
-     * → In JPA-Entities sind Wrapper-Typen generell bevorzugt
-     */
-    @Column(nullable = false)
-    @Builder.Default
-    private Boolean completed = false;
 
     /**
      * Erstellungsdatum – wird automatisch beim Speichern gesetzt.
@@ -79,5 +72,13 @@ public class Todo {
     @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime createdAt;
+
+    // TODO: Weitere Felder hier hinzufügen:
+    //
+    // Beispiele:
+    //   private int    preis;
+    //   private double bewertung;
+    //   private boolean aktiv;
+    //   private String kategorie;
 }
 

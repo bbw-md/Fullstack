@@ -1,7 +1,7 @@
 package ch.diethelm.backend.service;
 
-import ch.diethelm.backend.model.Todo;
-import ch.diethelm.backend.repository.TodoRepository;
+import ch.diethelm.backend.model.Item;
+import ch.diethelm.backend.repository.ItemRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,6 +12,9 @@ import java.util.List;
  * ═══════════════════════════════════════════════════════════════
  * SCHICHT 3: SERVICE (Geschäftslogik / Business Logic)
  * ═══════════════════════════════════════════════════════════════
+ *
+ * TODO: Passe die Klasse auf deine Entity an.
+ *       Ersetze "Item" durch deinen Fachbegriff.
  *
  * Der Service enthält die gesamte Geschäftslogik.
  * Er sitzt zwischen Controller (API) und Repository (DB).
@@ -26,55 +29,47 @@ import java.util.List;
  * ✅ Wiederverwendbar für verschiedene Controller
  * ✅ Einfacher zu testen (Unit Tests)
  *
- * @Service         → Spring registriert diese Klasse als Bean (Singleton)
- * @Transactional   → Alle Methoden laufen in einer DB-Transaktion
- *                    Bei Fehler → automatisches Rollback!
+ * @Service              → Spring registriert diese Klasse als Bean (Singleton)
+ * @Transactional        → Alle Methoden laufen in einer DB-Transaktion
+ *                         Bei Fehler → automatisches Rollback!
  * @RequiredArgsConstructor → Lombok: Konstruktor für alle final-Felder
  *                            (= Dependency Injection über Konstruktor)
  */
 @Service
 @Transactional
 @RequiredArgsConstructor
-public class TodoService {
+public class ItemService {
 
-    // Dependency Injection: Spring injiziert automatisch das Repository
-    // "final" bedeutet: muss im Konstruktor gesetzt werden (sicherste Art der DI)
-    private final TodoRepository todoRepository;
+    // Dependency Injection: Spring injiziert automatisch das Repository.
+    // "final" bedeutet: muss im Konstruktor gesetzt werden (sicherste Art der DI).
+    private final ItemRepository itemRepository;
 
     // ─────────────────────────────────────────────────────────
     // READ-Operationen (Lesen)
     // ─────────────────────────────────────────────────────────
 
     /**
-     * Gibt alle Todos zurück.
+     * Gibt alle Items zurück.
      *
      * @Transactional(readOnly = true) → Optimierung: Hibernate weiß, dass
      * keine Schreiboperationen stattfinden → schnellere DB-Abfrage.
      */
     @Transactional(readOnly = true)
-    public List<Todo> getAllTodos() {
-        return todoRepository.findAll();
+    public List<Item> getAllItems() {
+        return itemRepository.findAll();
     }
 
     /**
-     * Sucht ein Todo nach ID.
+     * Sucht ein Item nach ID.
      *
-     * findById() gibt ein Optional<Todo> zurück.
+     * findById() gibt ein Optional<Item> zurück.
      * Optional ist ein Container, der entweder einen Wert enthält oder leer ist.
-     * .orElseThrow() → Wirft eine Exception wenn kein Todo gefunden wurde.
+     * .orElseThrow() → Wirft eine Exception wenn kein Item gefunden wurde.
      */
     @Transactional(readOnly = true)
-    public Todo getTodoById(Long id) {
-        return todoRepository.findById(id)
-                .orElseThrow(() -> new TodoNotFoundException(id));
-    }
-
-    /**
-     * Gibt Todos nach Status (offen / erledigt) zurück.
-     */
-    @Transactional(readOnly = true)
-    public List<Todo> getTodosByStatus(boolean completed) {
-        return todoRepository.findByCompleted(completed);
+    public Item getItemById(Long id) {
+        return itemRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException(id));
     }
 
     // ─────────────────────────────────────────────────────────
@@ -82,58 +77,47 @@ public class TodoService {
     // ─────────────────────────────────────────────────────────
 
     /**
-     * Erstellt ein neues Todo.
+     * Erstellt ein neues Item.
      *
-     * Geschäftsregel: Neue Todos sind immer "offen" (completed = false).
-     * Der id-Wert wird ignoriert, da er von der DB generiert wird.
+     * Geschäftsregel: Die ID darf nicht vom Client gesetzt werden –
+     * sie wird von der Datenbank vergeben.
+     *
+     * TODO: Hier eigene Geschäftsregeln ergänzen!
+     *       Beispiel: Validierung, Standardwerte setzen, ...
      */
-    public Todo createTodo(Todo todo) {
-        todo.setId(null);           // Sicherheit: ID darf nicht vom Client gesetzt werden
-        todo.setCompleted(false);   // Neue Aufgaben sind immer offen (null nicht erlaubt)
-        return todoRepository.save(todo);
+    public Item createItem(Item item) {
+        item.setId(null); // Sicherheit: ID darf nicht vom Client gesetzt werden
+        // TODO: Weitere Vorbelegungen hier ergänzen
+        return itemRepository.save(item);
     }
 
     /**
-     * Aktualisiert ein bestehendes Todo vollständig (PUT-Semantik).
+     * Aktualisiert ein bestehendes Item vollständig (PUT-Semantik).
      *
      * Vorgehen:
-     * 1. Bestehendes Todo laden (wirft Exception wenn nicht gefunden)
+     * 1. Bestehendes Item laden (wirft Exception wenn nicht gefunden)
      * 2. Felder aktualisieren
-     * 3. Gespeichertes Todo zurückgeben
+     * 3. Gespeichertes Item zurückgeben
+     *
+     * TODO: Alle Felder deiner Entity hier aktualisieren!
      */
-    public Todo updateTodo(Long id, Todo todoDetails) {
-        Todo existingTodo = getTodoById(id);     // Schritt 1: Laden
-        existingTodo.setTitle(todoDetails.getTitle());           // Schritt 2: Aktualisieren
-        existingTodo.setDescription(todoDetails.getDescription());
-        // null-sicher: Falls completed nicht mitgesendet wurde, alten Wert behalten
-        if (todoDetails.getCompleted() != null) {
-            existingTodo.setCompleted(todoDetails.getCompleted());
-        }
-        return todoRepository.save(existingTodo); // Schritt 3: Speichern
+    public Item updateItem(Long id, Item itemDetails) {
+        Item existing = getItemById(id);            // Schritt 1: Laden
+        existing.setName(itemDetails.getName());           // Schritt 2: Aktualisieren
+        existing.setDescription(itemDetails.getDescription());
+        // TODO: Weitere Felder hier aktualisieren
+        return itemRepository.save(existing);       // Schritt 3: Speichern
     }
 
     /**
-     * Schaltet den Erledigt-Status um (Toggle).
-     * true → false, false → true
+     * Löscht ein Item.
      *
-     * Der Ausrufezeichen-Operator ! kehrt den Boolean-Wert um.
+     * Wir laden das Item zuerst, um sicherzustellen, dass es existiert.
+     * Wenn nicht → NotFoundException (404 statt stummes Ignorieren).
      */
-    public Todo toggleTodo(Long id) {
-        Todo todo = getTodoById(id);
-        // Boolean.TRUE.equals() ist null-sicher (kein NullPointerException)
-        todo.setCompleted(!Boolean.TRUE.equals(todo.getCompleted()));
-        return todoRepository.save(todo);
-    }
-
-    /**
-     * Löscht ein Todo.
-     *
-     * Wir laden das Todo zuerst, um sicherzustellen, dass es existiert.
-     * Wenn nicht → TodoNotFoundException (404 statt stummes Ignorieren).
-     */
-    public void deleteTodo(Long id) {
-        Todo todo = getTodoById(id); // Existenzprüfung
-        todoRepository.delete(todo);
+    public void deleteItem(Long id) {
+        Item item = getItemById(id); // Existenzprüfung
+        itemRepository.delete(item);
     }
 
     // ─────────────────────────────────────────────────────────
@@ -141,14 +125,16 @@ public class TodoService {
     // ─────────────────────────────────────────────────────────
 
     /**
-     * Eigene Exception-Klasse für "Todo nicht gefunden".
+     * Eigene Exception-Klasse für "nicht gefunden".
      *
      * RuntimeException → Unchecked Exception (muss nicht deklariert werden).
      * Wird vom GlobalExceptionHandler in einen HTTP 404 umgewandelt.
+     *
+     * TODO: Passe die Fehlermeldung auf deine Entity an.
      */
-    public static class TodoNotFoundException extends RuntimeException {
-        public TodoNotFoundException(Long id) {
-            super("Aufgabe mit ID " + id + " wurde nicht gefunden.");
+    public static class NotFoundException extends RuntimeException {
+        public NotFoundException(Long id) {
+            super("Eintrag mit ID " + id + " wurde nicht gefunden.");
         }
     }
 }

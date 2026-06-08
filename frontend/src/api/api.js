@@ -1,7 +1,10 @@
 /**
  * ═══════════════════════════════════════════════════════════════
- * todoApi.js – HTTP-Kommunikation mit dem Backend
+ * api.js – HTTP-Kommunikation mit dem Backend
  * ═══════════════════════════════════════════════════════════════
+ *
+ * TODO: Passe BASE_URL auf deinen Backend-Endpunkt an!
+ *       Beispiele: '/api/produkte', '/api/rezepte', '/api/filme'
  *
  * Dieses Modul kapselt alle HTTP-Anfragen an die REST-API.
  * Vorteil: API-Logik ist zentral an einem Ort, nicht verstreut
@@ -10,14 +13,11 @@
  * Verwendete Web-APIs:
  * - fetch()     → Eingebaute Browser-API für HTTP-Anfragen
  * - async/await → Moderner Weg für asynchronen Code (statt Callbacks)
- *
- * Async/Await erklärt:
- *   async function foo() { ... }  → Gibt immer ein Promise zurück
- *   await fetch(url)               → Wartet auf das Ergebnis (blockiert NICHT!)
  */
 
 // Basis-URL – dank Vite-Proxy wird /api an http://localhost:8080/api weitergeleitet
-const BASE_URL = '/api/todos';
+// TODO: Pfad anpassen!
+const BASE_URL = '/api/items';
 
 // ─────────────────────────────────────────────────────────────
 // Hilfsfunktion (DRY-Prinzip: Don't Repeat Yourself)
@@ -58,69 +58,65 @@ async function request(url, options = {}) {
 // ─────────────────────────────────────────────────────────────
 
 /**
- * Alle Todos laden.
- * GET /api/todos
+ * Alle Einträge laden.
+ * GET /api/items
  */
-export async function getAllTodos() {
+export async function getAll() {
   return request(BASE_URL);
 }
 
 /**
- * Ein einzelnes Todo laden.
- * GET /api/todos/:id
+ * Einen einzelnen Eintrag laden.
+ * GET /api/items/:id
+ *
+ * @param {number} id
  */
-export async function getTodoById(id) {
+export async function getById(id) {
   return request(`${BASE_URL}/${id}`);
 }
 
 /**
- * Neues Todo erstellen.
- * POST /api/todos
+ * Neuen Eintrag erstellen.
+ * POST /api/items
  *
- * @param {{ title: string, description: string }} todoData
+ * @param {Object} data - Die zu sendenden Daten (z. B. { name, description })
  */
-export async function createTodo(todoData) {
+export async function create(data) {
   return request(BASE_URL, {
     method: 'POST',
-    body: JSON.stringify(todoData), // JavaScript-Objekt → JSON-String
+    body: JSON.stringify(data), // JavaScript-Objekt → JSON-String
   });
 }
 
 /**
- * Todo vollständig aktualisieren.
- * PUT /api/todos/:id
+ * Eintrag vollständig aktualisieren.
+ * PUT /api/items/:id
  *
  * @param {number} id
- * @param {Object} todoData
+ * @param {Object} data - Die neuen Daten
  */
-export async function updateTodo(id, todoData) {
+export async function update(id, data) {
   return request(`${BASE_URL}/${id}`, {
     method: 'PUT',
-    body: JSON.stringify(todoData),
+    body: JSON.stringify(data),
   });
 }
 
 /**
- * Erledigt-Status umschalten.
- * PATCH /api/todos/:id/toggle
+ * Eintrag löschen.
+ * DELETE /api/items/:id
  *
  * @param {number} id
  */
-export async function toggleTodo(id) {
-  return request(`${BASE_URL}/${id}/toggle`, {
-    method: 'PATCH',
-  });
-}
-
-/**
- * Todo löschen.
- * DELETE /api/todos/:id
- *
- * @param {number} id
- */
-export async function deleteTodo(id) {
+export async function remove(id) {
   return request(`${BASE_URL}/${id}`, {
     method: 'DELETE',
   });
 }
+
+// TODO: Weitere API-Funktionen nach Bedarf hinzufügen!
+// Beispiel für Suche:
+// export async function search(keyword) {
+//   return request(`${BASE_URL}/suche?q=${encodeURIComponent(keyword)}`);
+// }
 

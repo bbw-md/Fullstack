@@ -1,6 +1,8 @@
 /**
- * App.jsx – Hauptkomponente der Aufgabenverwaltung
- * ─────────────────────────────────────────────────
+ * App.jsx – Hauptkomponente
+ * ─────────────────────────
+ *
+ * TODO: Passe den Titel und Untertitel auf dein Projekt an!
  *
  * Die App-Komponente ist die Wurzel des Komponentenbaums.
  * Sie orchestriert alle anderen Komponenten.
@@ -10,28 +12,25 @@
  * ├── <header>   (Titel + Statistiken)
  * ├── <main>
  * │   ├── ErrorBanner  (Fehlermeldung)
- * │   ├── TodoForm     (Formular für neue Aufgaben)
- * │   └── TodoList     (Liste aller Aufgaben)
- * │       └── TodoItem (Einzelne Aufgabe)  [mehrfach]
+ * │   ├── ItemForm     (Formular für neue Einträge)
+ * │   └── ItemList     (Liste aller Einträge)
  * └── <footer>
  *
  * DATENFLUSS (Unidirektional – ein Grundprinzip von React!):
  *
- *   App (State + Funktionen)
+ *   App (State + Funktionen via useItems-Hook)
  *    │
- *    ├──props──▶ TodoForm  (bekommt: onAdd)
+ *    ├──props──▶ ItemForm  (bekommt: onAdd)
  *    │
- *    └──props──▶ TodoList  (bekommt: todos, onToggle, onDelete, onUpdate)
- *                  │
- *                  └──props──▶ TodoItem  (bekommt: todo, onToggle, onDelete, onUpdate)
+ *    └──props──▶ ItemList  (bekommt: items, onDelete, onUpdate)
  *
  * Daten fliessen immer von OBEN nach UNTEN (Props).
  * Ereignisse fliessen immer von UNTEN nach OBEN (Callbacks).
  */
 
-import { useTodos } from './hooks/useTodos';
-import TodoForm from './components/TodoForm';
-import TodoList from './components/TodoList';
+import { useItems } from './hooks/useItems';
+import ItemForm from './components/ItemForm';
+import ItemList from './components/ItemList';
 import './App.css';
 
 function App() {
@@ -39,18 +38,17 @@ function App() {
   /**
    * Custom Hook: Gibt alle State-Werte und CRUD-Funktionen zurück.
    * Durch Destructuring holen wir nur was wir brauchen.
+   *
+   * TODO: Hook umbenennen wenn du useItems umbenannt hast.
    */
   const {
-    todos,
+    items,
     loading,
     error,
-    addTodo,
-    toggleTodo,
-    deleteTodo,
-    updateTodo,
-    completedCount,
-    openCount,
-  } = useTodos();
+    addItem,
+    updateItem,
+    deleteItem,
+  } = useItems();
 
   return (
     <div className="app">
@@ -58,22 +56,15 @@ function App() {
       {/* ══════════════════ HEADER ══════════════════ */}
       <header className="app-header">
         <div className="app-header__content">
-          <h1 className="app-title">📝 Aufgabenverwaltung</h1>
-          <p className="app-subtitle">Fullstack-Lernprojekt: Spring Boot + React</p>
+          {/* TODO: Titel und Emoji anpassen */}
+          <h1 className="app-title">🚀 Mein Fullstack-Projekt</h1>
+          <p className="app-subtitle">Spring Boot + React – BBW Lernprojekt</p>
 
-          {/* Statistik-Karten */}
+          {/* Statistik */}
           <div className="stats">
             <div className="stat-card">
-              <span className="stat-card__number">{todos.length}</span>
-              <span className="stat-card__label">Gesamt</span>
-            </div>
-            <div className="stat-card stat-card--open">
-              <span className="stat-card__number">{openCount}</span>
-              <span className="stat-card__label">Offen</span>
-            </div>
-            <div className="stat-card stat-card--done">
-              <span className="stat-card__number">{completedCount}</span>
-              <span className="stat-card__label">Erledigt</span>
+              <span className="stat-card__number">{items.length}</span>
+              <span className="stat-card__label">Einträge</span>
             </div>
           </div>
         </div>
@@ -89,22 +80,21 @@ function App() {
           </div>
         )}
 
-        {/* Formular zum Hinzufügen neuer Aufgaben */}
-        {/* onAdd={addTodo}: Wenn Formular abgeschickt → addTodo aufrufen */}
-        <TodoForm onAdd={addTodo} />
+        {/* Formular zum Hinzufügen neuer Einträge */}
+        {/* onAdd={addItem}: Wenn Formular abgeschickt → addItem aufrufen */}
+        <ItemForm onAdd={addItem} />
 
         {/* Ladeindikator oder Liste */}
         {loading ? (
           <div className="loading-spinner">
             <div className="spinner"></div>
-            <p>Aufgaben werden geladen...</p>
+            <p>Daten werden geladen...</p>
           </div>
         ) : (
-          <TodoList
-            todos={todos}
-            onToggle={toggleTodo}
-            onDelete={deleteTodo}
-            onUpdate={updateTodo}
+          <ItemList
+            items={items}
+            onDelete={deleteItem}
+            onUpdate={updateItem}
           />
         )}
       </main>

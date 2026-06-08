@@ -8,7 +8,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       // Alle Anfragen, die mit /api beginnen, werden an das Backend weitergeleitet.
-      // Beispiel: fetch('/api/todos') → http://localhost:8080/api/todos
+      // Beispiel: fetch('/api/items') → http://localhost:8080/api/items
       // Vorteil: Kein CORS-Problem beim Entwickeln!
       '/api': {
         target: 'http://localhost:8080',

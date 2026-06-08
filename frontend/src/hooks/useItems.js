@@ -1,7 +1,10 @@
 /**
  * ═══════════════════════════════════════════════════════════════
- * useTodos.js – Custom React Hook
+ * useItems.js – Custom React Hook
  * ═══════════════════════════════════════════════════════════════
+ *
+ * TODO: Benenne diesen Hook nach deiner Datenart um!
+ *       Beispiele: useProdukte, useRezepte, useFilme, ...
  *
  * Ein Custom Hook ist eine JavaScript-Funktion, die:
  * 1. Mit "use" beginnt (Konvention!)
@@ -9,54 +12,52 @@
  * 3. Zustandslogik aus Komponenten auslagert
  *
  * Warum Custom Hooks?
- * ✅ Trennung: Logik (Hook) von Darstellung (Komponente)
- * ✅ Wiederverwendbar in mehreren Komponenten
- * ✅ Einfacher zu testen
- * ✅ Komponenten werden übersichtlicher
+ *  Trennung: Logik (Hook) von Darstellung (Komponente)
+ *  Wiederverwendbar in mehreren Komponenten
+ *  Einfacher zu testen
+ *  Komponenten werden übersichtlicher
  *
  * Verwendete React-Hooks:
  * - useState    → Lokalen Zustand verwalten
- * - useEffect   → Seiteneffekte (API-Aufrufe, Subscriptions)
+ * - useEffect   → Seiteneffekte (API-Aufrufe)
  * - useCallback → Funktion nur neu erstellen wenn nötig (Performance)
  */
 
 import { useState, useEffect, useCallback } from 'react';
-import * as todoApi from '../api/todoApi';
+import * as api from '../api/api';
 
 /**
- * useTodos – Verwaltet alle Todo-Daten und -Operationen.
+ * useItems – Verwaltet alle Einträge und CRUD-Operationen.
  *
- * @returns {Object} State-Werte und Funktionen für die Todo-Verwaltung
+ * @returns {Object} State-Werte und Funktionen
  */
-export function useTodos() {
+export function useItems() {
 
   // ─────────────────────────────────────────────────────────
   // State-Variablen (useState)
   // useState(initialWert) gibt zurück: [aktueller Wert, Setter-Funktion]
   // ─────────────────────────────────────────────────────────
 
-  const [todos, setTodos]     = useState([]);    // Alle Todos aus der DB
+  const [items, setItems]     = useState([]);    // Alle Einträge aus der DB
   const [loading, setLoading] = useState(false); // true = Daten werden geladen
   const [error, setError]     = useState(null);  // Fehlermeldung oder null
 
   // ─────────────────────────────────────────────────────────
-  // Todos laden (useCallback für Stabilität)
+  // Daten laden
   //
   // useCallback(fn, [deps]):
-  //   fn   = die Funktion
-  //   deps = Abhängigkeiten – wird neu erstellt, wenn sich deps ändern
   //   []   = leeres Array → wird NIE neu erstellt
   // ─────────────────────────────────────────────────────────
 
-  const loadTodos = useCallback(async () => {
+  const loadItems = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await todoApi.getAllTodos();
-      setTodos(data);
+      const data = await api.getAll();
+      setItems(data);
     } catch (err) {
-      setError('Fehler beim Laden der Aufgaben. Ist das Backend gestartet?');
-      console.error('loadTodos Fehler:', err);
+      setError('Fehler beim Laden der Daten. Ist das Backend gestartet?');
+      console.error('loadItems Fehler:', err);
     } finally {
       // finally wird IMMER ausgeführt – auch bei Fehler!
       setLoading(false);
@@ -64,105 +65,83 @@ export function useTodos() {
   }, []); // Leere Deps → Funktion wird nur einmal erstellt
 
   // ─────────────────────────────────────────────────────────
-  // useEffect – Todos beim ersten Rendern laden
+  // useEffect – Daten beim ersten Rendern laden
   //
   // useEffect(fn, [deps]):
-  //   fn   = wird ausgeführt wenn deps sich ändern
   //   []   = leeres Array → nur beim ersten Rendern (= componentDidMount)
-  //
-  // Vergleich mit Klassen-Komponenten:
-  //   useEffect(() => {...}, []) ≈ componentDidMount()
   // ─────────────────────────────────────────────────────────
 
   useEffect(() => {
-    loadTodos();
-  }, [loadTodos]);
+    loadItems();
+  }, [loadItems]);
 
   // ─────────────────────────────────────────────────────────
   // CRUD-Funktionen
   // ─────────────────────────────────────────────────────────
 
   /**
-   * Neue Aufgabe hinzufügen.
-   * Nach dem Erstellen: neues Todo zum State hinzufügen (kein Re-Fetch nötig).
+   * Neuen Eintrag hinzufügen.
+   * Nach dem Erstellen: neues Item zum State hinzufügen (kein Re-Fetch nötig).
+   *
+   * @param {Object} data - Die Daten des neuen Eintrags
    */
-  const addTodo = async (todoData) => {
+  const addItem = async (data) => {
     try {
-      const newTodo = await todoApi.createTodo(todoData);
+      const newItem = await api.create(data);
       // Spread-Operator: altes Array + neues Element
-      // [...prev, newTodo] = [todo1, todo2, ..., neuesTodo]
-      setTodos(prev => [...prev, newTodo]);
+      setItems(prev => [...prev, newItem]);
     } catch (err) {
-      setError('Fehler beim Erstellen der Aufgabe.');
-      console.error('addTodo Fehler:', err);
+      setError('Fehler beim Erstellen des Eintrags.');
+      console.error('addItem Fehler:', err);
     }
   };
 
   /**
-   * Erledigt-Status umschalten.
-   * Nach dem Toggle: das geänderte Todo im State ersetzen.
+   * Eintrag aktualisieren.
+   * Nach dem Update: das geänderte Item im State ersetzen.
+   *
+   * @param {number} id
+   * @param {Object} data - Die neuen Daten
    */
-  const toggleTodo = async (id) => {
+  const updateItem = async (id, data) => {
     try {
-      const updated = await todoApi.toggleTodo(id);
-      // Array.map(): Gibt neues Array zurück, bei passendem Todo → ersetzen
-      setTodos(prev => prev.map(todo => todo.id === id ? updated : todo));
+      const updated = await api.update(id, data);
+      // Array.map(): Gibt neues Array zurück, bei passendem Item → ersetzen
+      setItems(prev => prev.map(item => item.id === id ? updated : item));
     } catch (err) {
-      setError('Fehler beim Aktualisieren der Aufgabe.');
-      console.error('toggleTodo Fehler:', err);
+      setError('Fehler beim Aktualisieren des Eintrags.');
+      console.error('updateItem Fehler:', err);
     }
   };
 
   /**
-   * Aufgabe löschen.
-   * Nach dem Löschen: Todo aus dem State entfernen.
+   * Eintrag löschen.
+   * Nach dem Löschen: Item aus dem State entfernen.
+   *
+   * @param {number} id
    */
-  const deleteTodo = async (id) => {
+  const deleteItem = async (id) => {
     try {
-      await todoApi.deleteTodo(id);
-      // Array.filter(): Gibt neues Array zurück – ohne das gelöschte Todo
-      setTodos(prev => prev.filter(todo => todo.id !== id));
+      await api.remove(id);
+      // Array.filter(): Gibt neues Array zurück – ohne das gelöschte Item
+      setItems(prev => prev.filter(item => item.id !== id));
     } catch (err) {
-      setError('Fehler beim Löschen der Aufgabe.');
-      console.error('deleteTodo Fehler:', err);
+      setError('Fehler beim Löschen des Eintrags.');
+      console.error('deleteItem Fehler:', err);
     }
   };
-
-  /**
-   * Aufgabe aktualisieren.
-   * Nach dem Update: das geänderte Todo im State ersetzen.
-   */
-  const updateTodo = async (id, todoData) => {
-    try {
-      const updated = await todoApi.updateTodo(id, todoData);
-      setTodos(prev => prev.map(todo => todo.id === id ? updated : todo));
-    } catch (err) {
-      setError('Fehler beim Aktualisieren der Aufgabe.');
-      console.error('updateTodo Fehler:', err);
-    }
-  };
-
-  // ─────────────────────────────────────────────────────────
-  // Berechnete Werte (Derived State)
-  // Diese Werte werden bei jedem Render neu berechnet
-  // ─────────────────────────────────────────────────────────
-  const completedCount = todos.filter(t => t.completed).length;
-  const openCount = todos.filter(t => !t.completed).length;
 
   // ─────────────────────────────────────────────────────────
   // Rückgabe: Alles was Komponenten brauchen
   // ─────────────────────────────────────────────────────────
   return {
-    todos,
+    items,
     loading,
     error,
-    addTodo,
-    toggleTodo,
-    deleteTodo,
-    updateTodo,
-    loadTodos,
-    completedCount,
-    openCount,
+    addItem,
+    updateItem,
+    deleteItem,
+    loadItems,
   };
 }
 

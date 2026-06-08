@@ -1,13 +1,16 @@
 /**
- * TodoForm.jsx – Formular zum Erstellen neuer Aufgaben
- * ─────────────────────────────────────────────────────
+ * ItemForm.jsx – Formular zum Erstellen neuer Einträge
+ * ──────────────────────────────────────────────────────
+ *
+ * TODO: Passe die Felder auf deine Datenstruktur an!
+ *       Füge weitere Input-Felder hinzu oder entferne nicht benötigte.
  *
  * Konzepte in dieser Komponente:
  *
  * 1. CONTROLLED COMPONENTS:
  *    Input-Werte werden im React-State gespeichert.
  *    React kontrolliert den Wert des Inputs – nicht der Browser.
- *    value={formData.title} + onChange={handleChange}
+ *    value={formData.name} + onChange={handleChange}
  *
  * 2. EVENT-HANDLER:
  *    Funktionen die auf Benutzeraktionen reagieren.
@@ -22,13 +25,14 @@
  */
 
 import { useState } from 'react';
-import './TodoForm.css';
+import './ItemForm.css';
 
-function TodoForm({ onAdd }) {
+function ItemForm({ onAdd }) {
 
   // Formularfelder als State-Objekt verwalten
+  // TODO: Felder an deine Datenstruktur anpassen!
   const [formData, setFormData] = useState({
-    title: '',
+    name: '',
     description: '',
   });
 
@@ -44,10 +48,9 @@ function TodoForm({ onAdd }) {
   const handleChange = (e) => {
     const { name, value } = e.target; // Destructuring
     setFormData(prev => ({
-      ...prev,       // { title: 'alt', description: 'alt' }
-      [name]: value, // { title: 'neu' }  (computed property name)
+      ...prev,       // Alle bisherigen Werte übernehmen
+      [name]: value, // Nur das geänderte Feld aktualisieren
     }));
-    // Ergebnis: { title: 'neu', description: 'alt' }
   };
 
   /**
@@ -59,33 +62,33 @@ function TodoForm({ onAdd }) {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    // Validierung: Titel darf nicht leer sein (nach trim = Leerzeichen entfernen)
-    if (!formData.title.trim()) return;
+    // Validierung: Name darf nicht leer sein
+    if (!formData.name.trim()) return;
 
     // Daten an die übergeordnete Komponente übergeben (Callback)
     onAdd(formData);
 
     // Formular zurücksetzen
-    setFormData({ title: '', description: '' });
+    setFormData({ name: '', description: '' });
   };
 
   return (
-    <form className="todo-form" onSubmit={handleSubmit}>
-      <h2 className="todo-form__title">✏️ Neue Aufgabe</h2>
+    <form className="item-form" onSubmit={handleSubmit}>
+      <h2 className="item-form__title">✏️ Neuer Eintrag</h2>
 
-      {/* Titel-Feld */}
+      {/* Name-Feld */}
       <div className="form-group">
-        <label htmlFor="title" className="form-label">
-          Aufgabe <span className="required">*</span>
+        <label htmlFor="name" className="form-label">
+          Name <span className="required">*</span>
         </label>
         <input
           type="text"
-          id="title"
-          name="title"
+          id="name"
+          name="name"
           className="form-input"
-          value={formData.title}      /* Controlled: Wert aus State */
+          value={formData.name}       /* Controlled: Wert aus State */
           onChange={handleChange}     /* Update State bei Eingabe */
-          placeholder="Was muss erledigt werden?"
+          placeholder="Name eingeben..."
           maxLength={100}
           required
           autoComplete="off"
@@ -103,18 +106,20 @@ function TodoForm({ onAdd }) {
           className="form-textarea"
           value={formData.description}
           onChange={handleChange}
-          placeholder="Weitere Details zur Aufgabe..."
+          placeholder="Weitere Angaben..."
           rows={3}
           maxLength={500}
         />
       </div>
 
+      {/* TODO: Weitere Felder hier hinzufügen */}
+
       <button type="submit" className="btn btn-primary">
-        ➕ Aufgabe hinzufügen
+        ➕ Hinzufügen
       </button>
     </form>
   );
 }
 
-export default TodoForm;
+export default ItemForm;
 

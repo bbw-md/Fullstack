@@ -1,190 +1,207 @@
-# 📝 Aufgabenverwaltung – Fullstack Lernprojekt
+#  Fullstack-Gerüst – Spring Boot + React
 
-Ein vollständiges Fullstack-Projekt für Lernende.  
-Zeigt wie **Spring Boot** (Backend) und **React** (Frontend) zusammenarbeiten.
-
-> 📖 **Schritt-für-Schritt Anleitung für Lernende:** [LERNGUIDE.md](./LERNGUIDE.md)
-
----
-
-## 🏗️ Architektur-Überblick
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                        BROWSER                              │
-│  React Frontend  (http://localhost:5173)                    │
-│  ┌──────────┐  ┌──────────┐  ┌──────────────────────────┐  │
-│  │ TodoForm │  │ TodoList │  │    useTodos (Hook)        │  │
-│  └──────────┘  │ TodoItem │  │  useState / useEffect     │  │
-│                └──────────┘  └──────────────────────────┘  │
-└──────────────────────────┬──────────────────────────────────┘
-                           │ HTTP (fetch / JSON)
-                           │ GET /api/todos
-                           │ POST /api/todos
-                           │ PUT /api/todos/{id}
-                           │ DELETE /api/todos/{id}
-                           ▼
-┌─────────────────────────────────────────────────────────────┐
-│              Spring Boot Backend (http://localhost:8080)     │
-│                                                             │
-│  TodoController  →  TodoService  →  TodoRepository          │
-│  (REST-API)         (Logik)         (Datenbankzugriff)      │
-│                                          │                  │
-│                                          ▼                  │
-│                                    H2-Datenbank             │
-│                                  (In-Memory)                │
-└─────────────────────────────────────────────────────────────┘
-```
+> **Lernprojekt BBW** – Dieses Gerüst dient als Ausgangspunkt für dein eigenes Fullstack-Projekt.  
+> Backend und Frontend sind vollständig verkabelt und lauffähig.  
+> Du passt die Klassen auf deine eigene Idee an und erweiterst sie nach Bedarf.
 
 ---
 
-## 🚀 Schnellstart
+##  Technologie-Stack
 
-### 1. Backend starten
-
-```bash
-cd backend
-./mvnw spring-boot:run
-```
-
-Das Backend startet auf **http://localhost:8080**
-
-### 2. Frontend starten
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Das Frontend startet auf **http://localhost:5173**
+| Schicht | Technologie | Version |
+|---|---|---|
+| Backend | Spring Boot | 4.x |
+| Sprache | Java | 26 |
+| Datenbank | H2 (In-Memory) | – |
+| ORM | Spring Data JPA / Hibernate | – |
+| Hilfsbibliothek | Lombok | – |
+| Frontend | React | 19 |
+| Build-Tool | Vite | – |
+| Styling | Plain CSS | – |
 
 ---
 
-## 📁 Projektstruktur
+##  Projektstruktur
 
 ```
 Fullstack/
-├── backend/
+├── backend/                          # Spring Boot Anwendung
 │   └── src/main/java/ch/diethelm/backend/
-│       ├── BackendApplication.java       ← Einstiegspunkt
+│       ├── BackendApplication.java   # Startklasse
+│       ├── config/
+│       │   ├── CorsConfig.java       # CORS-Konfiguration (Frontend ↔ Backend)
+│       │   ├── GlobalExceptionHandler.java  # Zentrale Fehlerbehandlung
+│       │   └── H2ConsoleConfig.java  # H2-Datenbankkonsole
 │       ├── model/
-│       │   └── Todo.java                 ← JPA-Entity (Datenmodell)
+│       │   └── Item.java             # Entity (Datenmodell) → anpassen!
 │       ├── repository/
-│       │   └── TodoRepository.java       ← Datenbankzugriff
+│       │   └── ItemRepository.java   # Datenbankzugriff via JPA
 │       ├── service/
-│       │   └── TodoService.java          ← Geschäftslogik
-│       ├── controller/
-│       │   └── TodoController.java       ← REST-API Endpunkte
-│       └── config/
-│           ├── CorsConfig.java           ← CORS-Konfiguration
-│           ├── DataInitializer.java      ← Beispieldaten
-│           └── GlobalExceptionHandler.java ← Fehlerbehandlung
+│       │   └── ItemService.java      # Geschäftslogik
+│       └── controller/
+│           └── ItemController.java   # REST-API Endpunkte
 │
-└── frontend/
+└── frontend/                         # React Anwendung
     └── src/
-        ├── App.jsx                       ← Hauptkomponente
+        ├── App.jsx                   # Hauptkomponente
         ├── api/
-        │   └── todoApi.js                ← HTTP-API-Aufrufe
+        │   └── api.js                # HTTP-Kommunikation mit dem Backend
         ├── hooks/
-        │   └── useTodos.js               ← Custom React Hook
+        │   └── useItems.js           # Custom Hook (State + CRUD-Logik)
         └── components/
-            ├── TodoForm.jsx              ← Formular (neue Aufgabe)
-            ├── TodoList.jsx              ← Liste mit Filter
-            └── TodoItem.jsx              ← Einzelne Aufgabe
+            ├── ItemForm.jsx          # Formular für neue Einträge
+            └── ItemList.jsx          # Liste aller Einträge
 ```
 
 ---
 
-## 🔌 REST-API Endpunkte
+##  Projekt starten
 
-| Methode  | URL                        | Beschreibung             | Status |
-|----------|----------------------------|--------------------------|--------|
-| `GET`    | `/api/todos`               | Alle Todos abrufen       | 200    |
-| `GET`    | `/api/todos?completed=true`| Gefiltert abrufen        | 200    |
-| `GET`    | `/api/todos/{id}`          | Ein Todo abrufen         | 200    |
-| `POST`   | `/api/todos`               | Neues Todo erstellen     | 201    |
-| `PUT`    | `/api/todos/{id}`          | Todo aktualisieren       | 200    |
-| `PATCH`  | `/api/todos/{id}/toggle`   | Status umschalten        | 200    |
-| `DELETE` | `/api/todos/{id}`          | Todo löschen             | 204    |
+### Backend – in der IDE starten
+Öffne die Datei `backend/src/main/java/ch/diethelm/backend/BackendApplication.java`  
+und klicke auf den grünen **Run**-Button (▶️) neben der `main`-Methode.
 
-### Beispiel: Todo erstellen (POST)
-```json
-{
-  "title": "Spring Boot lernen",
-  "description": "REST-APIs mit Spring Boot erstellen"
-}
+✅ Bereit wenn du siehst: `Started BackendApplication in X seconds`
+
+### Frontend – im Terminal starten
+```bash
+cd frontend
+npm install      # nur beim ersten Mal nötig
+npm run dev
 ```
+✅ Bereit wenn du siehst: `Local: http://localhost:5173/`
 
 ---
 
-## 🛠️ Technologie-Stack
+## 🌐 URLs
 
-### Backend
-| Technologie | Zweck |
-|-------------|-------|
-| **Spring Boot** | Anwendungs-Framework |
-| **Spring Web MVC** | REST-Controller, HTTP-Handling |
-| **Spring Data JPA** | Datenbankzugriff (kein SQL nötig!) |
-| **Hibernate** | ORM (Object-Relational Mapping) |
-| **H2 Database** | In-Memory Datenbank (kein Setup) |
-| **Lombok** | Reduziert Boilerplate (@Data, @Builder) |
-
-### Frontend
-| Technologie | Zweck |
-|-------------|-------|
-| **React 19** | UI-Bibliothek (Komponentenbasiert) |
-| **Vite** | Build-Tool & Dev-Server |
-| **fetch API** | HTTP-Anfragen (eingebaut im Browser) |
-| **CSS Custom Properties** | Design-Token / Theming |
-
----
-
-## 🎓 Lernziele
-
-### Backend
-- [ ] **JPA Entity** verstehen (`@Entity`, `@Id`, `@Column`)
-- [ ] **Repository Pattern** anwenden (`JpaRepository`)
-- [ ] **Service Layer** für Geschäftslogik nutzen
-- [ ] **REST-Controller** mit allen CRUD-Endpunkten
-- [ ] **HTTP-Statuscodes** richtig einsetzen (200, 201, 204, 404)
-- [ ] **CORS** konfigurieren
-- [ ] **Exception Handling** mit `@RestControllerAdvice`
-- [ ] **H2-Konsole** zur Datenbankinspektion nutzen
-
-### Frontend
-- [ ] **React-Komponenten** erstellen und verschachteln
-- [ ] **useState** für lokalen State verwenden
-- [ ] **useEffect** für API-Aufrufe beim Start
-- [ ] **Custom Hook** (`useTodos`) verstehen und erweitern
-- [ ] **Controlled Components** für Formulare
-- [ ] **Conditional Rendering** (`{condition && <JSX />}`)
-- [ ] **Listen-Rendering** mit `.map()` und `key`-Prop
-- [ ] **Prop Drilling** (Callbacks von oben nach unten)
-
----
-
-## 🔍 Nützliche URLs
-
-| URL | Beschreibung |
-|-----|-------------|
-| http://localhost:5173 | React Frontend |
-| http://localhost:8080/api/todos | REST-API (JSON) |
-| http://localhost:8080/h2-console | Datenbank-Webkonsole |
+| Was | URL |
+|---|---|
+|  Frontend (React App) | http://localhost:5173 |
+|  Backend REST-API | http://localhost:8080/api/items |
+| ️ H2-Datenbankkonsole | http://localhost:8080/h2-console |
 
 ### H2-Konsole Login
-- **JDBC URL:** `jdbc:h2:mem:tododb`
-- **User:** `sa`
-- **Password:** *(leer lassen)*
+| Feld | Wert |
+|---|---|
+| JDBC URL | `jdbc:h2:mem:appdb` |
+| User Name | `sa` |
+| Password | *(leer lassen)* |
 
 ---
 
-## 💡 Erweiterungsideen für Lernende
+## 🏗️ Architektur – 4-Schichten-Modell
 
-1. **Suchfunktion** – Todos nach Titel filtern (Backend: `findByTitleContainingIgnoreCase`)
-2. **Prioritäten** – HIGH/MEDIUM/LOW Priorität hinzufügen
-3. **Fälligkeitsdatum** – `dueDate`-Feld zur Entity hinzufügen
-4. **Validierung** – `@NotBlank`, `@Size` mit Spring Validation
-5. **PostgreSQL** – H2 durch eine echte Datenbank ersetzen
-6. **Unit Tests** – `@SpringBootTest`, `MockMvc`, JUnit 5
-7. **React Router** – Mehrere Seiten/Ansichten hinzufügen
+```
+HTTP-Request
+     │
+     ▼
+┌─────────────┐    Schicht 4   Empfängt HTTP-Anfragen, delegiert an Service
+│  Controller │ ─────────────────────────────────────────────────────────────
+└─────────────┘
+     │
+     ▼
+┌─────────────┐    Schicht 3   Enthält die Geschäftslogik
+│   Service   │ ─────────────────────────────────────────────────────────────
+└─────────────┘
+     │
+     ▼
+┌─────────────┐    Schicht 2   Datenbankzugriff via JPA (kein SQL nötig!)
+│ Repository  │ ─────────────────────────────────────────────────────────────
+└─────────────┘
+     │
+     ▼
+┌─────────────┐    Schicht 1   Repräsentiert eine Zeile in der Datenbanktabelle
+│    Model    │ ─────────────────────────────────────────────────────────────
+└─────────────┘
+     │
+     ▼
+  Datenbank (H2)
+```
+
+### REST-Endpunkte (Beispiel)
+
+| Methode | URL | Bedeutung |
+|---|---|---|
+| `GET` | `/api/items` | Alle Einträge laden |
+| `GET` | `/api/items/{id}` | Einen Eintrag laden |
+| `POST` | `/api/items` | Neuen Eintrag erstellen |
+| `PUT` | `/api/items/{id}` | Eintrag aktualisieren |
+| `DELETE` | `/api/items/{id}` | Eintrag löschen |
+
+---
+
+## ✏️ Gerüst anpassen – Schritt für Schritt
+
+Das Gerüst verwendet den generischen Begriff **„Item"**.  
+Ersetze ihn durch deinen Fachbegriff (z. B. `Produkt`, `Film`, `Rezept`, `Student`).
+
+### 1. Backend – Model anpassen
+📄 `backend/.../model/Item.java`
+- Klasse und Tabellenname umbenennen
+- Eigene Felder hinzufügen
+
+### 2. Backend – Repository anpassen
+📄 `backend/.../repository/ItemRepository.java`
+- Generics auf deine Entity anpassen: `JpaRepository<DeinTyp, Long>`
+- Eigene Suchmethoden ergänzen
+
+### 3. Backend – Service anpassen
+📄 `backend/.../service/ItemService.java`
+- Methodennamen anpassen
+- Eigene Geschäftsregeln implementieren
+
+### 4. Backend – Controller anpassen
+📄 `backend/.../controller/ItemController.java`
+- `@RequestMapping`-Pfad anpassen (z. B. `/api/produkte`)
+- Weitere Endpunkte nach Bedarf hinzufügen
+
+### 5. Frontend – API anpassen
+📄 `frontend/src/api/api.js`
+- `BASE_URL` auf deinen Endpunkt anpassen
+
+### 6. Frontend – Komponenten anpassen
+- `ItemForm.jsx` → Formularfelder an deine Datenstruktur anpassen
+- `ItemList.jsx` → Anzeige der Felder anpassen
+
+---
+
+## ⚠️ Häufige Fehler
+
+### „Failed to fetch" im Browser
+**Ursache:** Das Backend läuft nicht.  
+**Lösung:** Terminal 1 prüfen → `./mvnw spring-boot:run` ausführen.
+
+### „Port 8080 already in use"
+**Ursache:** Ein anderer Prozess belegt den Port.  
+**Lösung:**
+```bash
+lsof -i :8080       # Prozess-ID herausfinden
+kill -9 <PID>       # Prozess beenden
+```
+
+### Daten sind nach Backend-Neustart weg
+**Das ist normal!** H2 ist eine In-Memory-Datenbank – beim Neustart werden alle Daten gelöscht.  
+
+---
+
+## 🔧 Nützliche Befehle
+
+```bash
+# Backend bauen (ohne Tests)
+cd backend && ./mvnw package -DskipTests
+
+# Frontend für Produktion bauen
+cd frontend && npm run build
+
+# API testen mit curl
+curl http://localhost:8080/api/items
+curl -X POST http://localhost:8080/api/items \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Mein Eintrag","description":"Beschreibung"}'
+```
+
+---
+
+*BBW | Spring Boot 4.x + React 19 | Java 26*
+
