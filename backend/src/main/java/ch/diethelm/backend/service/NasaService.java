@@ -1,6 +1,8 @@
 package ch.diethelm.backend.service;
 
 import ch.diethelm.backend.model.ApodDto;
+import ch.diethelm.backend.model.EpicPhotoDto;
+import ch.diethelm.backend.model.NasaEpicRawDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -12,7 +14,10 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 @Service
 public class NasaService {
@@ -108,5 +113,72 @@ public class NasaService {
             throw rae;
         }
         throw new IllegalStateException("Unreachable");
+    }
+
+    // -------------------------------------------------------------------------
+    // EPIC (Earth Polychromatic Imaging Camera)
+    // -------------------------------------------------------------------------
+
+    /** Basis-URL für EPIC-Archivbilder (getrennt von der API-URL) */
+    private static final String EPIC_ARCHIVE_BASE = "https://epic.gsfc.nasa.gov/archive/natural";
+
+    /**
+     * Gibt alle EPIC-Aufnahmen für ein bestimmtes Datum zurück.
+     * Wird kein Datum übergeben, liefert die API die neuesten verfügbaren Bilder.
+     *
+     * @param date Datum im Format yyyy-MM-dd (oder null/leer für neueste)
+     */
+    public List<EpicPhotoDto> getEpicPhotos(String date) {
+        String endpoint = (date != null && !date.isBlank())
+                ? "/EPIC/api/natural/date/" + date
+                : "/EPIC/api/natural";
+
+        String url = UriComponentsBuilder
+                .fromUriString(baseUrl + endpoint)
+                .queryParam("api_key", apiKey)
+                .toUriString();
+
+        log.info("EPIC: {}", url.replace(apiKey, "***"));
+
+        NasaEpicRawDto[] raw = restClient.get().uri(url).retrieve()
+                .body(NasaEpicRawDto[].class);
+
+        if (raw == null || raw.length == 0) {
+            return List.of();
+        }
+
+        return Arrays.stream(raw)
+                .map(this::toEpicPhotoDto)
+                .collect(Collectors.toList());
+    }
+
+    /** Konvertiert ein Raw-DTO in das Frontend-DTO mit vorberechneten URLs */
+    private EpicPhotoDto toEpicPhotoDto(NasaEpicRawDto raw) {
+        // Datums-Teil aus "yyyy-MM-dd HH:mm:ss" extrahieren
+        String datePart = raw.getDate().substring(0, 10);   // "2023-06-06"
+        String year  = datePart.substring(0, 4);
+        String month = datePart.substring(5, 7);
+        String day   = datePart.substring(8, 10);
+
+        String imageUrl = String.format("%s/%s/%s/%s/png/%s.png",
+                EPIC_ARCHIVE_BASE, year, month, day, raw.getImage());
+        String thumbUrl = String.format("%s/%s/%s/%s/thumbs/%s.jpg",
+                EPIC_ARCHIVE_BASE, year, month, day, raw.getImage());
+
+        Double lat = null, lon = null;
+        if (raw.getCoords() != null && raw.getCoords().getCentroidCoordinates() != null) {
+            lat = raw.getCoords().getCentroidCoordinates().getLat();
+            lon = raw.getCoords().getCentroidCoordinates().getLon();
+        }
+
+        return new EpicPhotoDto(
+                raw.getIdentifier(),
+                raw.getCaption(),
+                raw.getDate(),
+                imageUrl,
+                thumbUrl,
+                lat,
+                lon
+        );
     }
 }
